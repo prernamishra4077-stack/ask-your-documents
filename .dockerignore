@@ -1,0 +1,15 @@
+# Secrets: never baked into an image. The .env file is mounted at run time instead.
+.env
+.env.*
+
+# Generated: the index is rebuilt inside the image
+storage/
+__pycache__/
+*.pyc
+.venv/
+
+# Not needed to run the service
+evaluation/
+/*.pdf
+/*.png
+.git/

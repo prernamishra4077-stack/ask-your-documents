@@ -1,0 +1,23 @@
+services:
+  rag-api:
+    build: .
+    image: rag-api:latest
+    ports:
+      - "${HOST_PORT:-8000}:8000"  # HOST_PORT=8001 docker compose up, if 8000 is taken
+    volumes:
+      # Azure settings: the same .env the scripts use, mounted read-only. It is not copied into the image.
+      - type: bind
+        source: ./.env
+        target: /app/.env
+        read_only: true
+        bind:
+          create_host_path: false
+      # Query rewrites are cached here so they survive container restarts
+      - rag_cache:/app/cache
+      # Documents uploaded through the API are kept here, so they survive container restarts and image rebuilds
+      - rag_uploads:/app/storage/uploads_db
+    restart: unless-stopped
+
+volumes:
+  rag_cache:
+  rag_uploads:

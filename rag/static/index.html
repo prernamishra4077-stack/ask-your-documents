@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask Your Documents</title>
+<style>
+  :root {
+    --bg: #fafaf8; --surface: #ffffff; --text: #1f2328; --muted: #656d76; --border: #d8dce0;
+    --accent: #2f5fd0; --accent-soft: #e8eefb; --warn: #8a5a00; --warn-bg: #fff6e0; --mark: #fff3b0; --bad: #b42318;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14161a; --surface: #1c1f25; --text: #e6e8eb; --muted: #9aa3ad; --border: #2f343c;
+      --accent: #7aa2ff; --accent-soft: #232b40; --warn: #f0c36a; --warn-bg: #2d2615; --mark: #4a4310; --bad: #ff8a80;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 780px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  h2 { font-size: 1rem; margin: 0 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 20px; font-size: .95rem; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+  label.scope { display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; }
+  label.scope .meta { color: var(--muted); font-size: .82rem; }
+  label.scope .del { margin-left: auto; font-size: .8rem; padding: 2px 8px; color: var(--bad); cursor: pointer; }
+  .upload { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .upload input[type=file] { flex: 1 1 240px; font: inherit; font-size: .9rem; color: var(--muted); }
+  form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  input[type=text], input[type=number], select, button { font: inherit; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+  input[type=text] { flex: 1 1 100%; }
+  input[type=number] { width: 4.5em; }
+  button { cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .6; cursor: progress; }
+  :is(input, select, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .field { display: flex; align-items: center; gap: 6px; font-size: .9rem; color: var(--muted); }
+  .examples { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
+  .examples button { font-size: .85rem; padding: 4px 10px; border-radius: 999px; color: var(--muted); }
+  .examples button:hover { color: var(--text); border-color: var(--accent); }
+  #uploadStatus, #status { color: var(--muted); font-size: .9rem; min-height: 1.4em; }
+  #uploadStatus.error, #status.error { color: var(--bad); }
+  #status { margin: 4px 0 8px; }
+  #answer { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; white-space: pre-wrap; display: none; }
+  #answer.refused { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+  .cite { font: inherit; font-size: .8rem; padding: 0 6px; margin: 0 1px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent); cursor: pointer; }
+  #meta { color: var(--muted); font-size: .85rem; margin: 8px 2px 0; }
+  #sources { margin-top: 20px; display: grid; gap: 8px; }
+  #sources h2 { margin: 0; }
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; }
+  details.hit { background: var(--mark); }
+  summary { cursor: pointer; font-size: .92rem; }
+  summary .score { color: var(--muted); font-size: .8rem; margin-left: 6px; }
+  summary .snippet { display: block; color: var(--muted); font-size: .85rem; margin-top: 2px; }
+  details[open] summary .snippet { display: none; }
+  details pre { white-space: pre-wrap; word-break: break-word; font: .82rem/1.5 ui-monospace, Menlo, monospace; margin: 8px 0 0; color: var(--muted); }
+  footer { margin-top: 40px; color: var(--muted); font-size: .82rem; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ask Your Documents</h1>
+  <p class="sub">Answers come only from the document you pick, with citations. If it doesn't say, you get told so.</p>
+
+  <section class="card">
+    <h2>1. Pick what to ask about</h2>
+    <div id="scopes"></div>
+    <div class="upload">
+      <input type="file" id="file" accept=".pdf,.txt,.md,.docx" aria-label="Document to upload">
+      <button type="button" id="uploadBtn">Upload</button>
+    </div>
+    <div id="uploadStatus" role="status" aria-live="polite">PDF, Word (.docx), text or markdown, up to 20 MB.</div>
+  </section>
+
+  <section class="card">
+    <h2>2. Ask</h2>
+    <form id="form">
+      <input type="text" id="q" placeholder="Ask a question about the selected document" minlength="3" maxlength="1000" required autofocus aria-label="Question">
+      <label class="field">Top
+        <input type="number" id="k" min="1" max="10" value="5" aria-label="Number of top passages (k)"> passages
+      </label>
+      <select id="mode" aria-label="Search mode">
+        <option value="adaptive">Adaptive (recommended)</option>
+        <option value="plain">Plain (fastest)</option>
+        <option value="always">Always rewrite</option>
+      </select>
+      <button class="primary" id="go" type="submit">Ask</button>
+    </form>
+    <div class="examples" id="examples"></div>
+  </section>
+
+  <div id="status" role="status" aria-live="polite"></div>
+  <div id="answer" aria-live="polite"></div>
+  <div id="meta"></div>
+  <section id="sources"></section>
+
+  <footer>API docs: <a href="/docs">/docs</a></footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const PAPERS = "papers";
+const EXAMPLES = [
+  "how many layers does bert base have?",
+  "what is the default pooling strategy in sbert?",
+  "which optimizer did they use to pretrain llama 2",
+  "whats the difference between rag-sequence and rag-token?",
+  "what is the capital of australia?",
+];
+let scope = PAPERS;
+let docs = [];
+let sources = [];
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// escape first, then turn **bold** and [n] citations into markup
+function render(text) {
+  return esc(text)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[(\d+)\]/g, (m, n) => `<button class="cite" type="button" data-n="${n}" title="Show passage ${n}">${n}</button>`);
+}
+
+async function errorText(res) {
+  const err = await res.json().catch(() => ({}));
+  if (typeof err.detail === "string") return err.detail;
+  if (Array.isArray(err.detail) && err.detail[0]) return err.detail[0].msg;
+  return "request failed (" + res.status + ")";
+}
+
+// ---- documents: choose, upload, delete ----
+
+function showScopes() {
+  const box = $("scopes");
+  box.textContent = "";
+  const add = (value, title, meta, deletable) => {
+    const label = document.createElement("label");
+    label.className = "scope";
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "scope";
+    radio.value = value;
+    radio.checked = value === scope;
+    radio.addEventListener("change", () => { scope = value; showScopes(); });
+    const name = document.createElement("span");
+    name.textContent = title;
+    const m = document.createElement("span");
+    m.className = "meta";
+    m.textContent = meta;
+    label.append(radio, name, m);
+    if (deletable) {
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "del";
+      del.textContent = "Delete";
+      del.setAttribute("aria-label", "Delete " + title);
+      del.addEventListener("click", (e) => { e.preventDefault(); removeDoc(value, title); });
+      label.append(del);
+    }
+    box.append(label);
+  };
+  add(PAPERS, "Built-in papers", "Attention, BERT, Sentence-BERT, RAG, Llama 2", false);
+  for (const d of docs) add(d.document_id, d.filename, `${plural(d.pages, "page")}, ${plural(d.chunks, "chunk")}`, true);
+  $("examples").style.display = scope === PAPERS ? "flex" : "none";
+  $("q").placeholder = scope === PAPERS ? "Ask a question about the five papers" : "Ask a question about this document";
+}
+
+async function loadDocs() {
+  try {
+    docs = await (await fetch("/documents")).json();
+  } catch (e) {
+    docs = [];
+  }
+  if (scope !== PAPERS && !docs.some((d) => d.document_id === scope)) scope = PAPERS;
+  showScopes();
+}
+
+async function upload() {
+  const file = $("file").files[0];
+  const status = $("uploadStatus");
+  status.className = "";
+  if (!file) { status.textContent = "Choose a file first."; return; }
+  $("uploadBtn").disabled = true;
+  status.textContent = "Uploading and indexing " + file.name + " (a few seconds)...";
+  try {
+    const form = new FormData();
+    form.append("file", file);
+    const res = await fetch("/documents", { method: "POST", body: form });
+    if (!res.ok) throw new Error(await errorText(res));
+    const d = await res.json();
+    scope = d.document_id;
+    await loadDocs();
+    status.textContent = d.already_uploaded
+      ? d.filename + " was uploaded before; ready to ask."
+      : `${d.filename}: ${plural(d.pages, "page")}, ${plural(d.chunks, "chunk")} stored in ${d.seconds}s. Ready to ask.`;
+    $("file").value = "";
+  } catch (err) {
+    status.className = "error";
+    status.textContent = "Upload failed: " + err.message;
+  } finally {
+    $("uploadBtn").disabled = false;
+  }
+}
+
+async function removeDoc(id, title) {
+  if (!confirm("Delete " + title + " and its stored passages?")) return;
+  const res = await fetch("/documents/" + encodeURIComponent(id), { method: "DELETE" });
+  if (!res.ok) { $("uploadStatus").className = "error"; $("uploadStatus").textContent = "Delete failed: " + await errorText(res); return; }
+  $("uploadStatus").className = "";
+  $("uploadStatus").textContent = title + " deleted.";
+  await loadDocs();
+}
+
+// ---- results: answer, then the top-k passages ----
+
+function showSources() {
+  const box = $("sources");
+  box.textContent = "";
+  if (!sources.length) return;
+  const h = document.createElement("h2");
+  h.textContent = `Top ${plural(sources.length, "passage")}, best first`;
+  box.append(h);
+  for (const s of sources) {
+    const d = document.createElement("details");
+    d.id = "src-" + s.n;
+    const sum = document.createElement("summary");
+    sum.append(`#${s.n} ${s.source}, page ${s.page}`);
+    const sc = document.createElement("span");
+    sc.className = "score";
+    sc.textContent = `relevance ${s.score}`;
+    const snip = document.createElement("span");
+    snip.className = "snippet";
+    snip.textContent = (s.text || "").replace(/\s+/g, " ").slice(0, 140) + "...";
+    sum.append(sc, snip);
+    const pre = document.createElement("pre");
+    pre.textContent = s.text || "";
+    d.append(sum, pre);
+    box.append(d);
+  }
+}
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".cite");
+  if (!b) return;
+  const d = $("src-" + b.dataset.n);
+  if (!d) return;
+  document.querySelectorAll("details.hit").forEach((x) => x.classList.remove("hit"));
+  d.classList.add("hit");
+  d.open = true;
+  d.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+async function ask(question) {
+  const answer = $("answer"), status = $("status"), go = $("go");
+  go.disabled = true;
+  answer.style.display = "none";
+  answer.className = "";
+  status.className = "";
+  $("meta").textContent = "";
+  sources = [];
+  showSources();
+  status.textContent = "Searching...";
+  let text = "";
+  try {
+    const k = Math.min(10, Math.max(1, parseInt($("k").value, 10) || 5));
+    const body = { question, mode: $("mode").value, k, include_passage_text: true };
+    if (scope !== PAPERS) body.document_id = scope;
+    const res = await fetch("/ask/stream", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error(await errorText(res));
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n\n")) >= 0) {
+        const line = buf.slice(0, i).replace(/^data: /, "");
+        buf = buf.slice(i + 2);
+        const ev = JSON.parse(line);
+        if (ev.type === "token") {
+          if (!text) status.textContent = "Writing the answer...";
+          text += ev.text;
+          answer.style.display = "block";
+          answer.textContent = text;  // plain text while streaming; citations become buttons at the end
+        } else if (ev.type === "reset") {
+          text = "";
+          answer.style.display = "none";
+          status.textContent = ev.message;
+        } else if (ev.type === "error") {
+          throw new Error(ev.message);
+        } else if (ev.type === "done") {
+          sources = ev.sources;
+          answer.style.display = "block";
+          answer.className = ev.refused ? "refused" : "";
+          answer.innerHTML = render(ev.answer);
+          status.textContent = "";
+          const t = ev.timings;
+          $("meta").textContent = `${t.total_s}s total (search ${t.retrieve_s}s, answer ${t.answer_s}s) · ${ev.tokens.total} tokens` + (ev.retried ? " · retried with rewritten queries" : "");
+          showSources();
+        }
+      }
+    }
+  } catch (err) {
+    status.className = "error";
+    status.textContent = "Something went wrong: " + err.message;
+  } finally {
+    go.disabled = false;
+  }
+}
+
+$("form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const q = $("q").value.trim();
+  if (q.length >= 3) ask(q);
+});
+$("uploadBtn").addEventListener("click", upload);
+
+for (const ex of EXAMPLES) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = ex;
+  b.addEventListener("click", () => { $("q").value = ex; $("form").requestSubmit(); });
+  $("examples").append(b);
+}
+
+loadDocs();
+</script>
+</body>
+</html>

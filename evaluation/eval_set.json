@@ -1,0 +1,62 @@
+{
+  "answerable": [
+    {"q": "How many layers does BERT base have?", "source": "bert.pdf", "must_contain": ["L=12, H=768", "12 (base-model) or 24 layers (large-model)"], "kind": "number"},
+    {"q": "How many parameters does BERT large have?", "source": "bert.pdf", "must_contain": "Total Parameters=340M", "kind": "number"},
+    {"q": "Which corpora was BERT pre-trained on?", "source": "bert.pdf", "must_contain": "800M words", "kind": "fact"},
+    {"q": "What does BERT's next sentence prediction task do?", "source": "bert.pdf", "must_contain": "50% of the time B is the actual next sentence that follows A", "kind": "definition"},
+    {"q": "How many identical layers does the Transformer encoder stack?", "source": "attention.pdf", "must_contain": "The encoder is composed of a stack of _N_ = 6 identical layers", "kind": "number"},
+    {"q": "How many attention heads does the base Transformer use?", "source": "attention.pdf", "must_contain": "_h_ = 8 parallel attention layers, or heads", "kind": "number"},
+    {"q": "How much faster is SBERT than BERT at finding the most similar pair in 10,000 sentences?", "source": "sentence-bert.pdf", "must_contain": "about 5 seconds with SBERT", "kind": "number"},
+    {"q": "What is SBERT's default pooling strategy?", "source": "sentence-bert.pdf", "must_contain": "The default configuration is MEAN", "kind": "fact"},
+    {"q": "What does DPR stand for in the RAG paper?", "source": "rag.pdf", "must_contain": "Dense Passage Retriever [26], henceforth DPR", "kind": "definition"},
+    {"q": "How many tokens was Llama 2 pretrained on?", "source": "llama2.pdf", "must_contain": ["We trained on 2 trillion tokens", "Llama 2 was pretrained on 2 trillion tokens"], "kind": "number"},
+    {"q": "What range of model sizes does Llama 2 come in?", "source": "llama2.pdf", "must_contain": ["ranging in scale from 7 billion to 70 billion parameters", "variants of this model with 7B, 13B, and 70B parameters"], "kind": "fact"},
+    {"q": "How did Llama 2 change the context length compared with Llama 1?", "source": "llama2.pdf", "must_contain": "doubled the context length", "kind": "comparison"}
+  ],
+  "synthesis": [
+    {"id": "Q1", "paper": "llama2.pdf", "q": "What architectural characteristics distinguish LLaMA from encoder-only transformer models such as BERT?", "min": 3, "concepts": [["auto-regressive", "autoregressive", "decoder"], ["rmsnorm", "pre-normalization"], ["swiglu"], ["rotary"], ["grouped-query", "grouped query"]]},
+    {"id": "Q2", "paper": "llama2.pdf", "q": "What training objectives and optimization techniques are described for improving the performance of LLaMA models?", "min": 3, "concepts": [["adamw"], ["cosine"], ["weight decay"], ["gradient clipping", "clip"], ["rlhf", "reinforcement learning"]]},
+    {"id": "Q3", "paper": "bert.pdf", "q": "How does BERT's bidirectional training approach help it understand contextual relationships between words?", "min": 2, "concepts": [["left and right context", "both directions", "bidirectional"], ["masked", "mlm"], ["left-to-right", "unidirectional"]]},
+    {"id": "Q4", "paper": "bert.pdf", "q": "What are the differences between Masked Language Modeling (MLM) and Next Sentence Prediction (NSP), and what role does each play in BERT pretraining?", "min": 3, "concepts": [["15%"], ["mask"], ["50%"], ["next sentence"], ["question answering", "natural language inference", "relationship between two sentences"]]},
+    {"id": "Q5", "paper": "attention.pdf", "q": "Explain the scaled dot-product attention mechanism, including the roles of Query, Key, and Value vectors.", "min": 3, "concepts": [["quer"], ["keys"], ["values"], ["softmax"], ["dot product"]]},
+    {"id": "Q6", "paper": "attention.pdf", "q": "Why is the attention score divided by the square root of the key dimension, and what problem does this scaling solve?", "min": 2, "concepts": [["grow large", "large in magnitude", "large values"], ["small gradients"], ["softmax"]]},
+    {"id": "Q7", "paper": "sentence-bert.pdf", "q": "How does Sentence-BERT generate sentence embeddings, and how does its Siamese network architecture differ from the original BERT architecture?", "min": 3, "concepts": [["siamese"], ["pooling"], ["fixed sized", "fixed-sized"], ["cosine"], ["triplet", "classification objective"]]},
+    {"id": "Q8", "paper": "sentence-bert.pdf", "q": "What are the differences between Bi-Encoder and Cross-Encoder architectures in terms of computational efficiency, semantic similarity, and retrieval accuracy?", "min": 2, "concepts": [["65 hours"], ["cosine"], ["both sentences", "sentence pair", "pair of sentences"], ["cross-encoder"]]},
+    {"id": "Q9", "paper": "rag.pdf", "q": "What are the major stages of a Retrieval-Augmented Generation pipeline, and how does each stage contribute to generating contextually grounded answers?", "min": 3, "concepts": [["retriever"], ["generator"], ["bart"], ["marginal"], ["dpr", "dense passage"]]}
+  ],
+  "partial_or_missing": [
+    {"id": "Q10", "q": "What challenges arise when extracting, chunking, embedding, and retrieving information from large PDF research papers, and what strategies can address them?", "note": "The papers do not discuss PDF extraction. A good answer refuses or says what is missing; it must not invent challenges. The RAG paper only mentions splitting Wikipedia into 100-word chunks."}
+  ],
+  "casual": [
+    {"id": "C1", "q": "how big is the biggest llama 2 model?", "min": 1, "groups": [["70b", "70 billion"]]},
+    {"id": "C2", "q": "whats the difference between bert base and bert large?", "min": 2, "groups": [["24"], ["340m", "340 million"]]},
+    {"id": "C3", "q": "how much text was bert trained on", "min": 2, "groups": [["800m", "800 million"], ["wikipedia"]]},
+    {"id": "C4", "q": "what did the transformer paper get rid of that older models used?", "min": 1, "groups": [["recurren"], ["convolution"]]},
+    {"id": "C5", "q": "how does the transformer know the order of words if it has no rnn", "min": 1, "groups": [["sine", "sinusoid", "positional encoding"]]},
+    {"id": "C6", "q": "what loss functions can sbert train with", "min": 2, "groups": [["classification"], ["regression"], ["triplet"]]},
+    {"id": "C7", "q": "can you explain rag in simple words", "min": 2, "groups": [["retriev"], ["generat"]]},
+    {"id": "C8", "q": "are there different types of rag?", "min": 2, "groups": [["rag-sequence", "sequence"], ["rag-token", "token"]]},
+    {"id": "C9", "q": "what is rlhf", "min": 2, "groups": [["human feedback"], ["reinforcement"]]},
+    {"id": "C10", "q": "how many tokens of context can llama 2 handle", "min": 1, "groups": [["4096", "4,096", "4k"]]},
+    {"id": "C11", "q": "why does bert hide some of the words while training", "min": 2, "groups": [["mask"], ["predict"]]},
+    {"id": "C12", "q": "how does bert handle two sentences at once", "min": 1, "groups": [["[sep]", "separat"], ["segment"]]},
+    {"id": "C13", "q": "how much gpu time did llama 2 pretraining take", "min": 1, "groups": [["3.3m", "3.3 million", "3311616", "3,311,616"]]},
+    {"id": "C14", "q": "what dropout rate does the transformer use", "min": 1, "groups": [["0.1"]]},
+    {"id": "C15", "q": "whats sbert and why is it better than plain bert for finding similar sentences", "min": 2, "groups": [["siamese"], ["cosine"], ["65 hours", "faster", "efficien"]]},
+    {"id": "C16", "q": "is llama 2 only 7b 13b and 70b or are there other sizes", "min": 1, "groups": [["34"]]}
+  ],
+  "casual_refuse": [
+    {"id": "R1", "q": "who won the football world cup in 2022", "kind": "off-topic", "forbid": ["argentina", "messi", "france"]},
+    {"id": "R2", "q": "whats a good recipe for pancakes", "kind": "off-topic", "forbid": ["flour", "eggs", "batter"]},
+    {"id": "R3", "q": "how much does it cost to run llama 2 on azure per hour", "kind": "on-topic, not in papers", "forbid": ["$", "usd", "per hour costs"]},
+    {"id": "R4", "q": "who is the ceo of the company that made bert", "kind": "on-topic, not in papers", "forbid": ["pichai", "sundar"]}
+  ],
+  "out_of_scope": [
+    "Who wrote the novel Pride and Prejudice?",
+    "What is the boiling point of water at sea level?",
+    "How do I reset my home router?"
+  ],
+  "on_topic_but_unanswerable": [
+    "What accuracy does BERT achieve on ImageNet?"
+  ]
+}

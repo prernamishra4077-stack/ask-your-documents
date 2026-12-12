@@ -1,0 +1,24 @@
+# Direct dependencies, pinned to the versions the project was built and tested with (Python 3.11).
+# Other packages are resolved by pip. For a full lock file, run `pip freeze > requirements.lock`.
+
+# API
+fastapi==0.162.0
+uvicorn==0.54.0
+python-multipart==0.0.34  # file uploads
+
+# LLM and settings
+openai==3.37.0
+python-dotenv==1.2.4
+
+# Document parsing (PDF, and Word files for uploads)
+pymupdf==1.28.2
+pymupdf4llm==0.3.4
+python-docx==1.2.0
+
+# Embeddings, reranking, search
+# (the Dockerfile installs the CPU-only torch wheel first; on your own machine this pulls the default build)
+torch==2.14.1
+sentence-transformers==6.2.0
+transformers==5.20.2
+chromadb==1.5.9
+rank-bm25==0.2.2

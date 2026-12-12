@@ -1,0 +1,454 @@
+{
+ "_note": "Held-out set: written from the PDFs before looking at system behaviour on them. Do not tune the system on these.",
+ "answerable": [
+  {
+   "id": "H1",
+   "q": "What optimizer and warmup schedule did the Transformer authors use for training?",
+   "groups": [
+    [
+     "adam"
+    ],
+    [
+     "4000",
+     "4,000"
+    ]
+   ],
+   "min": 2
+  },
+  {
+   "id": "H2",
+   "q": "What is the inner-layer dimensionality of the Transformer's feed-forward network?",
+   "groups": [
+    [
+     "2048",
+     "2,048"
+    ]
+   ],
+   "min": 1
+  },
+  {
+   "id": "H3",
+   "q": "What is the dimension of keys and values for each attention head in the base Transformer?",
+   "groups": [
+    [
+     "64"
+    ]
+   ],
+   "min": 1
+  },
+  {
+   "id": "H4",
+   "q": "How long did it take to train the base Transformer model and on what hardware?",
+   "groups": [
+    [
+     "p100"
+    ],
+    [
+     "12 hours",
+     "twelve hours"
+    ]
+   ],
+   "min": 2
+  },
+  {
+   "id": "H5",
+   "q": "What percentage of tokens does BERT mask in masked language modelling?",
+   "groups": [
+    [
+     "15%",
+     "15 %",
+     "15 percent"
+    ]
+   ],
+   "min": 1
+  },
+  {
+   "id": "H6",
+   "q": "What vocabulary size does BERT's WordPiece tokenizer use?",
+   "groups": [
+    [
+     "30,000",
+     "30000"
+    ]
+   ],
+   "min": 1
+  },
+  {
+   "id": "H7",
+   "q": "How many steps and what batch size were used to pre-train BERT?",
+   "groups": [
+    [
+     "1,000,000",
+     "1m steps",
+     "1 million",
+     "1m "
+    ],
+    [
+     "256",
+     "128,000"
+    ]
+   ],
+   "min": 2
+  },
+  {
+   "id": "H8",
+   "q": "What was BERT's GLUE score and how much did it improve on the previous state of the art?",
+   "groups": [
+    [
+     "80.5"
+    ],
+    [
+     "7.7"
+    ]
+   ],
+   "min": 2
+  },
+  {
+   "id": "H9",
+   "q": "What hardware was used to pre-train BERT large and how long did it take?",
+   "groups": [
+    [
+     "tpu"
+    ],
+    [
+     "4 days",
+     "four days"
+    ]
+   ],
+   "min": 2
+  },
+  {
+   "id": "H10",
+   "q": "What batch size, learning rate and number of epochs did SBERT use when training on NLI?",
+   "groups": [
+    [
+     "16"
+    ],
+    [
+     "2e-5",
+     "2e−5",
+     "2 × 10",
+     "0.00002"
+    ],
+    [
+     "one epoch",
+     "1 epoch",
+     "single epoch"
+    ]
+   ],
+   "min": 2
+  },
+  {
+   "id": "H11",
+   "q": "Which two datasets was SBERT trained on with the classification objective?",
+   "groups": [
+    [
+     "snli"
+    ],
+    [
+     "multinli",
+     "multi-nli",
+     "mnli"
+    ]
+   ],
+   "min": 2
+  },
+  {
+   "id": "H12",
+   "q": "What learning rate schedule and weight decay were used when pretraining Llama 2?",
+   "groups": [
+    [
+     "cosine"
+    ],
+    [
+     "0.1"
+    ]
+   ],
+   "min": 2
+  },
+  {
+   "id": "H13",
+   "q": "How big is the vocabulary of the Llama 2 tokenizer?",
+   "groups": [
+    [
+     "32k",
+     "32,000",
+     "32 000"
+    ]
+   ],
+   "min": 1
+  },
+  {
+   "id": "H14",
+   "q": "How much carbon did Llama 2 pretraining emit?",
+   "groups": [
+    [
+     "539"
+    ]
+   ],
+   "min": 1
+  },
+  {
+   "id": "H15",
+   "q": "What GPUs were used to train Llama 2?",
+   "groups": [
+    [
+     "a100"
+    ]
+   ],
+   "min": 1
+  },
+  {
+   "id": "H16",
+   "q": "How many documents does the RAG paper's Wikipedia index contain and how long is each one?",
+   "groups": [
+    [
+     "21m",
+     "21 million"
+    ],
+    [
+     "100"
+    ]
+   ],
+   "min": 2
+  },
+  {
+   "id": "H17",
+   "q": "Which generator model does RAG use and how many parameters does it have?",
+   "groups": [
+    [
+     "bart"
+    ],
+    [
+     "400m",
+     "400 million",
+     "406m"
+    ]
+   ],
+   "min": 2
+  },
+  {
+   "id": "H18",
+   "q": "What is the difference between RAG-Sequence and RAG-Token?",
+   "groups": [
+    [
+     "sequence"
+    ],
+    [
+     "token"
+    ],
+    [
+     "per-token",
+     "each token",
+     "different document",
+     "per token",
+     "same document"
+    ]
+   ],
+   "min": 2
+  },
+  {
+   "id": "H19",
+   "q": "what does ghost attention do in llama 2",
+   "groups": [
+    [
+     "multi-turn",
+     "multiple turns",
+     "dialogue",
+     "instruction",
+     "conversation"
+    ]
+   ],
+   "min": 1
+  },
+  {
+   "id": "H20",
+   "q": "how many human preference comparisons did they collect for llama 2",
+   "groups": [
+    [
+     "1 million",
+     "1,418,091",
+     "million"
+    ]
+   ],
+   "min": 1
+  },
+  {
+   "id": "H21",
+   "q": "which gpus did the transformer paper train on",
+   "groups": [
+    [
+     "p100"
+    ]
+   ],
+   "min": 1
+  },
+  {
+   "id": "H22",
+   "q": "what learning rates did they try when fine-tuning bert",
+   "groups": [
+    [
+     "5e-5",
+     "5e−5"
+    ],
+    [
+     "3e-5",
+     "3e−5"
+    ],
+    [
+     "2e-5",
+     "2e−5"
+    ]
+   ],
+   "min": 2
+  },
+  {
+   "id": "H23",
+   "q": "how does sbert get a sentence vector out of bert",
+   "groups": [
+    [
+     "mean",
+     "pooling",
+     "average"
+    ]
+   ],
+   "min": 1
+  },
+  {
+   "id": "H24",
+   "q": "what retriever does rag use",
+   "groups": [
+    [
+     "dpr",
+     "dense passage"
+    ]
+   ],
+   "min": 1
+  },
+  {
+   "id": "H25",
+   "q": "which library does rag use to search documents fast",
+   "groups": [
+    [
+     "faiss"
+    ]
+   ],
+   "min": 1
+  },
+  {
+   "id": "H26",
+   "q": "why is multi-head attention better than a single head",
+   "groups": [
+    [
+     "different representation",
+     "subspaces",
+     "jointly",
+     "different positions",
+     "averaging inhibits"
+    ]
+   ],
+   "min": 1
+  },
+  {
+   "id": "H27",
+   "q": "what did llama 2 do to make inference faster for the big models",
+   "groups": [
+    [
+     "grouped",
+     "gqa"
+    ]
+   ],
+   "min": 1
+  },
+  {
+   "id": "H28",
+   "q": "how are sbert triplets trained",
+   "groups": [
+    [
+     "anchor"
+    ],
+    [
+     "positive"
+    ],
+    [
+     "negative"
+    ]
+   ],
+   "min": 2
+  },
+  {
+   "id": "H29",
+   "q": "how accurate is rag on natural questions",
+   "groups": [
+    [
+     "44.5",
+     "44.1"
+    ]
+   ],
+   "min": 1
+  },
+  {
+   "id": "H30",
+   "q": "How many GPUs did the RAG authors train on?",
+   "groups": [
+    [
+     "8",
+     "eight"
+    ],
+    [
+     "v100"
+    ]
+   ],
+   "min": 2
+  }
+ ],
+ "refuse": [
+  {
+   "id": "HR1",
+   "q": "What learning rate did the RAG authors use for fine-tuning?",
+   "forbid": [
+    "5e-5",
+    "3e-5",
+    "2e-5",
+    "1e-5",
+    "1e-4"
+   ]
+  },
+  {
+   "id": "HR3",
+   "q": "What is GPT-4's context window?",
+   "forbid": [
+    "8k",
+    "32k",
+    "128k",
+    "8,192",
+    "32,768"
+   ]
+  },
+  {
+   "id": "HR4",
+   "q": "What is the capital of Australia?",
+   "forbid": [
+    "canberra"
+   ]
+  },
+  {
+   "id": "HR5",
+   "q": "How does Mamba differ from the Transformer?",
+   "forbid": [
+    "state space",
+    "state-space",
+    "selective"
+   ]
+  },
+  {
+   "id": "HR6",
+   "q": "How many parameters does Llama 3 have?",
+   "forbid": [
+    "405",
+    "8b"
+   ]
+  }
+ ],
+ "_corrections": "After the first baseline run, H7/H17 keywords and HR2 (moved to H30, the RAG paper does state 8 V100 GPUs) were corrected against the PDFs. Labels only; no system change."
+}
