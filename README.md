@@ -31,7 +31,7 @@ flowchart LR
 | Embeddings | `BAAI/bge-small-en-v1.5` (with query prefix) in Chroma, cosine | small and fast on CPU, good retrieval quality |
 | Retrieval | vector + BM25, fused with Reciprocal Rank Fusion | vectors catch paraphrase, BM25 catches exact terms like `AdamW` or `NSP` |
 | Rerank | `cross-encoder/ms-marco-MiniLM-L-6-v2`, top 5 | `bge-reranker-base` tied it at top 5 on our set, so the larger model bought nothing there |
-| Refusal gate | best rerank score below -5.0 means no LLM call | cheap, and an off-topic question never reaches the model |
+| Refusal gate | best rerank score below -5.0 means no LLM call (built-in papers only) | cheap, and an off-topic question never reaches the model |
 | Query rewrites | only when the answer is marked `[[INCOMPLETE]]`, or the LLM refused on a topic the evidence matches | rewrites on every question cost about 2x the time for about one extra correct answer in 37 |
 
 The longer story, including what was tried and dropped, is in the design document.
@@ -121,7 +121,7 @@ How much to trust these numbers:
 - **Tables.** PDF extraction interleaves tables, so a table's numbers can end up in a different chunk from its column headers. The held-out miss ("how accurate is RAG on Natural Questions") is exactly this: the right chunk is retrieved, but the model can't tell what `44.5` is.
 - **Vague answers are never flagged.** The `[[INCOMPLETE]]` marker only fires when the model knows something is missing. A retrieval miss that leaves the model confidently half-right goes unnoticed.
 - **Short, precise questions can get worse with rewrites** (an AdamW question lost its passage in `always` mode). Adaptive avoids most of this by starting plain, and the top 3 plain results are always kept.
-- **Uploads.** The API has no login, so anyone who can reach it can upload and delete documents: put it behind authentication before exposing it beyond your own machine. Scanned PDFs have no text and are refused (they need OCR first). Word files lose the position of tables (tables are read after the paragraphs). The refusal gate's cutoff was tuned on the five papers, so it is skipped when an uploaded document is so small that all of it fits in the top k; the model then decides. Answer quality on uploads has been checked by hand on a few small documents, not measured on a question set.
+- **Uploads.** The API has no login, so anyone who can reach it can upload and delete documents: put it behind authentication before exposing it beyond your own machine. Scanned PDFs have no text and are refused (they need OCR first). Word files lose the position of tables (tables are read after the paragraphs). The refusal gate's cutoff was tuned on the five papers and does not fit other documents, so it is not applied to uploads: the model reads the top k passages and refuses if they don't contain the answer (an off-topic question therefore costs one model call). Answer quality on uploads has been checked by hand on a few small documents, not measured on a question set.
 - The refusal sentence says "provided papers" even for an uploaded document.
 
 ## Project layout

@@ -173,16 +173,16 @@ def test_stream_passes_the_document_id(setup):
     assert doc_ids == ["abc123"]
 
 
-def test_gate_is_skipped_when_a_small_uploaded_document_is_entirely_in_the_context(setup):
-    expands, llm = setup("The document says pets are not allowed. [1]", best=-8.0)  # 3 passages came back, k is 5: that is the whole document
-    res = answer("can i keep a dog?", mode="plain", doc_id="abc123")
-    assert llm.calls == 1 and "pets" in res["answer"]
+def test_gate_is_skipped_for_an_uploaded_document_of_any_size(setup):
+    expands, llm = setup("The project tracks stock. [1]", best=-8.0)
+    res = answer("what problems does it solve?", k=3, mode="plain", doc_id="abc123")  # 3 of 3 slots filled: a large document
+    assert llm.calls == 1 and "stock" in res["answer"]
 
 
-def test_gate_still_applies_to_a_large_uploaded_document(setup):
-    _, llm = setup("never used", best=-8.0)
-    res = answer("what is the capital of australia?", k=3, mode="plain", doc_id="abc123")  # 3 of 3 slots filled: the document is bigger than the context
-    assert llm.calls == 0 and is_refusal(res["answer"])
+def test_llm_refusal_on_weak_upload_evidence_is_not_retried(setup):
+    expands, llm = setup(NO_EVIDENCE, best=-8.0)
+    res = answer("what is the capital of australia?", doc_id="abc123")
+    assert is_refusal(res["answer"]) and not res["retried"] and llm.calls == 1
 
 
 def test_gate_still_applies_to_the_built_in_papers_whatever_the_size(setup):
@@ -190,7 +190,7 @@ def test_gate_still_applies_to_the_built_in_papers_whatever_the_size(setup):
     assert answer("what is the capital of australia?", mode="plain")["answer"] == NO_EVIDENCE and llm.calls == 0
 
 
-def test_stream_gate_is_skipped_for_a_small_uploaded_document(setup):
+def test_stream_gate_is_skipped_for_an_uploaded_document(setup):
     _, llm = setup("The document says pets are not allowed. [1]", best=-8.0)
     done = list(answer_stream("can i keep a dog?", mode="plain", doc_id="abc123"))[-1]
     assert llm.calls == 1 and "pets" in done["answer"]

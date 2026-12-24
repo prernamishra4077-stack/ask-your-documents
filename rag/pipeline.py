@@ -47,11 +47,12 @@ def _sources(hits: list[dict]) -> list[dict]:
     return [{"n": i, "source": h["source"], "page": h["page"], "score": round(h["rerank_score"], 2), "text": h["text"]} for i, h in enumerate(hits, 1)]
 
 
-def _gate_closed(best: float, hits: list[dict], k: int, doc_id: str | None) -> bool:
-    """True when the evidence is too weak to even ask the LLM. The gate is skipped for a small uploaded document:
-    when fewer than k passages came back, all of the document is already in the context, so there is nothing to filter."""
-    whole_document = bool(doc_id) and 0 < len(hits) < k
-    return best < RERANK_MIN and not whole_document
+def _gate_closed(best: float, hits: list[dict], doc_id: str | None) -> bool:
+    """True when the evidence is too weak to even ask the LLM. RERANK_MIN was measured on the five papers and does not
+    carry over to uploads (answerable questions about them scored below it), so for an uploaded document the LLM decides."""
+    if doc_id:
+        return not hits
+    return best < RERANK_MIN
 
 
 def _gated(best: float) -> dict:  # nothing relevant was found, so the LLM is not even called
@@ -61,7 +62,7 @@ def _gated(best: float) -> dict:  # nothing relevant was found, so the LLM is no
 def _attempt(question: str, k: int, expand: bool, doc_id: str | None = None) -> tuple[dict, dict]:
     """One retrieve + answer pass. Returns (result, stats); stats holds seconds and token counts per step."""
     hits, best, stats = _search(question, k, expand, doc_id)
-    if _gate_closed(best, hits, k, doc_id):
+    if _gate_closed(best, hits, doc_id):
         return _gated(best), stats
 
     started = time.perf_counter()
@@ -81,7 +82,7 @@ HOLD_BACK = len(INCOMPLETE) + 4  # while streaming, keep the last characters bac
 def _attempt_stream(question: str, k: int, expand: bool, doc_id: str | None = None):
     """Like _attempt, but a generator: yields {"type": "token", "text": ...} events and returns (result, stats)."""
     hits, best, stats = _search(question, k, expand, doc_id)
-    if _gate_closed(best, hits, k, doc_id):
+    if _gate_closed(best, hits, doc_id):
         return _gated(best), stats
 
     started = time.perf_counter()
