@@ -5,7 +5,7 @@ from rag.llm import client
 from rag.retrieval.retrieve import retrieve
 
 RERANK_MIN = -5.0  # measured: answerable questions scored >= -4.1 (casual and multi-part ones are lowest), off-topic ones <= -5.6 or refused by the prompt
-NO_EVIDENCE = "I don't have enough evidence in the provided papers to answer that."
+NO_EVIDENCE = "I don't have enough evidence in the provided documents to answer that."
 INCOMPLETE = "[[INCOMPLETE]]"  # the model appends this when the passages answer only part of the question; answer() strips it
 RETRY_REFUSED_MIN = 0.0  # adaptive mode also retries an LLM refusal when the best evidence score is this high: right topic, probably wrong wording
 
@@ -134,7 +134,7 @@ def answer(question: str, k: int = 5, mode: str = "adaptive", stats: dict | None
 def answer_stream(question: str, k: int = 5, mode: str = "adaptive", stats: dict | None = None, doc_id: str | None = None):
     """Same decisions as answer(), as a generator of events: status, token, reset (a retry starts: clear the text so far)
     and a final done event whose answer is authoritative (a retry that finds nothing keeps the first, partial answer)."""
-    yield {"type": "status", "message": "Searching the papers..."}
+    yield {"type": "status", "message": "Searching..."}
     result, total = yield from _attempt_stream(question, k, expand=(mode == "always"), doc_id=doc_id)
     total["retried"] = False
     if mode == "adaptive" and (result["incomplete"] or (is_refusal(result["answer"]) and result["best"] >= RETRY_REFUSED_MIN)):

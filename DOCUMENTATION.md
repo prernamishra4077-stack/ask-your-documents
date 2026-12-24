@@ -1,4 +1,4 @@
-# Project Documentation: RAG over Five arXiv Papers
+# Project Documentation: Ask Your Documents
 
 This document explains what was built, how it changed over time and why, and what technology it uses. For quick setup and API examples, see [README.md](README.md).
 
@@ -6,9 +6,9 @@ This document explains what was built, how it changed over time and why, and wha
 
 ## 1. What the project is
 
-A question-answering system over five arXiv papers:
+A question-answering system for your own documents: upload a PDF, Word, text or markdown file and ask about it. Five arXiv papers are built in as ready examples. The project started with only those papers (as "RAG over five arXiv papers"); it was renamed once uploads made it general.
 
-| Short name | Paper |
+| Built-in paper | Title |
 | --- | --- |
 | attention | *Attention Is All You Need* |
 | bert | *BERT* |
@@ -16,11 +16,11 @@ A question-answering system over five arXiv papers:
 | rag | *Retrieval-Augmented Generation* |
 | llama2 | *Llama 2* |
 
-You ask a question; it finds the relevant passages, asks an Azure OpenAI model to answer **using only those passages**, and cites them as `[1]`, `[2]`, and so on. When the papers do not contain the answer, it says so instead of guessing:
+You ask a question; it finds the relevant passages, asks an Azure OpenAI model to answer **using only those passages**, and cites them as `[1]`, `[2]`, and so on. When the text does not contain the answer, it says so instead of guessing:
 
-> I don't have enough evidence in the provided papers to answer that.
+> I don't have enough evidence in the provided documents to answer that.
 
-Later it gained a web page, a streaming endpoint, and the ability to **upload your own document** (PDF, Word, text, markdown) and ask questions about that instead.
+It also has a web page and a streaming endpoint.
 
 ---
 
@@ -182,7 +182,6 @@ Modes: `adaptive` (default), `plain` (fastest), `always` (rewrites on every ques
 - **Small, tuned evaluation sets.**
 - **No authentication.** Anyone who can reach the API can upload and delete documents. Add a login or API key before exposing it beyond your own machine.
 - **Scanned PDFs** are refused (no OCR). **Word tables** are read after the paragraphs, not in place.
-- The refusal sentence says "provided papers" even for an uploaded document.
 
 ---
 

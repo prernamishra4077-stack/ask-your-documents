@@ -1,10 +1,10 @@
-# Ask the Papers: a RAG system over five arXiv papers
+# Ask Your Documents
 
-Ask questions about *Attention Is All You Need*, *BERT*, *Sentence-BERT*, *RAG* and *Llama 2*. Answers cite numbered passages, and when the papers don't contain the answer the system says so instead of guessing:
+Upload a document (PDF, Word, text or markdown) and ask questions about it. Five arXiv papers (*Attention Is All You Need*, *BERT*, *Sentence-BERT*, *RAG* and *Llama 2*) are built in as ready examples. Answers cite numbered passages, and when the text doesn't contain the answer the system says so instead of guessing:
 
-> I don't have enough evidence in the provided papers to answer that.
+> I don't have enough evidence in the provided documents to answer that.
 
-It ships as a FastAPI service with a small web page, a streaming endpoint, and a Docker image. You can also **upload your own document** (PDF, Word, text or markdown) and ask questions about that instead of the papers.
+It ships as a FastAPI service with a small web page, a streaming endpoint, and a Docker image.
 
 ## How it works
 
@@ -122,7 +122,6 @@ How much to trust these numbers:
 - **Vague answers are never flagged.** The `[[INCOMPLETE]]` marker only fires when the model knows something is missing. A retrieval miss that leaves the model confidently half-right goes unnoticed.
 - **Short, precise questions can get worse with rewrites** (an AdamW question lost its passage in `always` mode). Adaptive avoids most of this by starting plain, and the top 3 plain results are always kept.
 - **Uploads.** The API has no login, so anyone who can reach it can upload and delete documents: put it behind authentication before exposing it beyond your own machine. Scanned PDFs have no text and are refused (they need OCR first). Word files lose the position of tables (tables are read after the paragraphs). The refusal gate's cutoff was tuned on the five papers and does not fit other documents, so it is not applied to uploads: the model reads the top k passages and refuses if they don't contain the answer (an off-topic question therefore costs one model call). Answer quality on uploads has been checked by hand on a few small documents, not measured on a question set.
-- The refusal sentence says "provided papers" even for an uploaded document.
 
 ## Project layout
 

@@ -108,7 +108,7 @@ def sse_events(response):
 def test_stream_returns_events_ending_with_done(client, monkeypatch):
     def fake_stream(question, k=5, mode="adaptive", stats=None, doc_id=None):
         calls.append(doc_id)
-        yield {"type": "status", "message": "Searching the papers..."}
+        yield {"type": "status", "message": "Searching..."}
         yield {"type": "token", "text": "BERT base has 12 layers. [1]"}
         stats.update(STATS)
         yield {"type": "done", "answer": "BERT base has 12 layers. [1]", "sources": SOURCES, "retried": False, "stats": STATS}

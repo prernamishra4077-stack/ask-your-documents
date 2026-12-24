@@ -113,7 +113,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="RAG over five arXiv papers",
+    title="Ask Your Documents",
     description="Ask questions about Attention Is All You Need, BERT, Sentence-BERT, RAG and Llama 2. "
     "Answers cite numbered passages; when the papers do not contain the answer the system says so.",
     version="1.0.0",
