@@ -30,11 +30,11 @@ flowchart LR
 | Chunking | recursive, 200 tokens, up to 30 tokens of sentence overlap, never across pages | every chunk has an exact page |
 | Embeddings | `BAAI/bge-small-en-v1.5` (with query prefix) in Chroma, cosine | small and fast on CPU, good retrieval quality |
 | Retrieval | vector + BM25, fused with Reciprocal Rank Fusion | vectors catch paraphrase, BM25 catches exact terms like `AdamW` or `NSP` |
-| Rerank | `cross-encoder/ms-marco-MiniLM-L-6-v2`, top 5 | `bge-reranker-base` tied it at top 5 on our set, so the larger model bought nothing there |
+| Rerank | `cross-encoder/ms-marco-MiniLM-L-6-v2`, top 5 | `bge-reranker-base` tied it at top 5 on my question set, so the larger model bought nothing there |
 | Refusal gate | best rerank score below -5.0 means no LLM call (built-in papers only) | cheap, and an off-topic question never reaches the model |
 | Query rewrites | only when the answer is marked `[[INCOMPLETE]]`, or the LLM refused on a topic the evidence matches | rewrites on every question cost about 2x the time for about one extra correct answer in 37 |
 
-The longer story, including what was tried and dropped, is in the design document.
+The longer story, including what I tried and dropped, is in [DOCUMENTATION.md](DOCUMENTATION.md).
 
 ## Run it
 
